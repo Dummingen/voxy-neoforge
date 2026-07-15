@@ -1,8 +1,6 @@
 package me.cortex.voxy.client.core.gl.shader;
 
 
-import net.caffeinemc.mods.sodium.client.gl.shader.ShaderConstants;
-import net.caffeinemc.mods.sodium.client.gl.shader.ShaderParser;
 import org.apache.commons.io.IOUtils;
 
 import java.io.IOException;
@@ -48,8 +46,10 @@ public class ShaderLoader {
         // The leading \n is critical for the regex to work
         String processed = "\n" + shaderSource + "\n//beans";
 
-        // Apply Sodium's shader constants processing (handles #define etc.)
-        processed = ShaderParser.parseShader(processed, ShaderConstants.builder().build());
+        // Note: Sodium's ShaderParser.parseShader is intentionally NOT used here.
+        // With an empty ShaderConstants set it was an identity transform (imports are
+        // already resolved above), and its signature changed between Sodium 0.6.x
+        // (returns String) and 0.8.x (returns ParsedShader), causing NoSuchMethodError.
 
         // Normalize line endings and strip original #version (upstream behavior)
         processed = processed.replaceAll("\r\n", "\n");
